@@ -5,10 +5,10 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import com.wil.RequisicoesMateriais.dto.request.ColaboradorRequest;
 import com.wil.RequisicoesMateriais.dto.response.ColaboradorResponse;
+import com.wil.RequisicoesMateriais.exceptions.BusinessExceptions;
 import com.wil.RequisicoesMateriais.model.Colaborador;
 import com.wil.RequisicoesMateriais.repository.ColaboradorRepository;
 
@@ -43,7 +43,7 @@ public class ColaboradorService {
 
     public Colaborador colaboradorPorID(Long id) {
         return colaboradorRepository.findById(id)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Colaborador não encontrado"));
+            .orElseThrow(() -> new BusinessExceptions(HttpStatus.NOT_FOUND, "Colaborador não encontrado"));
     }
 
     public ColaboradorResponse buscarColaboradorResponse(Long id) {
@@ -64,7 +64,7 @@ public class ColaboradorService {
         Colaborador colaborador = colaboradorPorID(id);
         
         if (colaborador.isAtivo() == ativo){
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Status já está de acordo");
+            throw new BusinessExceptions(HttpStatus.BAD_REQUEST, "Status já está de acordo");
         }
         colaborador.setAtivo(ativo);
         return toDTO(colaborador);     

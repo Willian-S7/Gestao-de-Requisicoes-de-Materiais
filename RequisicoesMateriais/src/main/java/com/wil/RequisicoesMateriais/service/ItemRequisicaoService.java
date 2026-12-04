@@ -4,9 +4,9 @@ import java.math.BigDecimal;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import com.wil.RequisicoesMateriais.dto.request.ItemRequisicaoRequest;
+import com.wil.RequisicoesMateriais.exceptions.BusinessExceptions;
 import com.wil.RequisicoesMateriais.model.ItemRequisicao;
 import com.wil.RequisicoesMateriais.model.Material;
 import com.wil.RequisicoesMateriais.model.Requisicao;
@@ -25,11 +25,11 @@ public class ItemRequisicaoService {
         Material material = materialService.buscarMaterialporId(request.materialId());
 
         if (material.getQuantidadeEstoque() < request.quantidade()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Estoque insuficiente");
+            throw new BusinessExceptions(HttpStatus.BAD_REQUEST, "Estoque insuficiente");
         }
 
         if(!material.isAtivo()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Material inativo");
+            throw new BusinessExceptions(HttpStatus.CONFLICT, "Material inativo");
         }
 
         BigDecimal valorTotal = material.getPrecoUni().multiply(BigDecimal.valueOf(request.quantidade()));

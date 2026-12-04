@@ -4,10 +4,10 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import com.wil.RequisicoesMateriais.dto.request.MaterialRequest;
 import com.wil.RequisicoesMateriais.dto.response.MaterialResponse;
+import com.wil.RequisicoesMateriais.exceptions.BusinessExceptions;
 import com.wil.RequisicoesMateriais.model.Material;
 import com.wil.RequisicoesMateriais.repository.MaterialRepository;
 
@@ -44,7 +44,7 @@ public class MaterialService {
     }
 
     public Material buscarMaterialporId(Long id) {
-        return materialRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Material não encontrado"));
+        return materialRepository.findById(id).orElseThrow(() -> new BusinessExceptions(HttpStatus.NOT_FOUND, "Material não encontrado"));
     }
 
     public MaterialResponse buscarMaterialDTO (Long id) {
@@ -67,7 +67,7 @@ public class MaterialService {
         Material materialEdit = buscarMaterialporId(id);
 
         if (materialEdit.isAtivo() == ativo) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Status igual ao atual");
+            throw new BusinessExceptions(HttpStatus.BAD_REQUEST, "Status igual ao atual");
         }
 
         materialEdit.setAtivo(ativo);

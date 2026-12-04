@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>MaterialFlow</title>
+
+</head>
+<body>
+    <header>
+        <h2 class="materialflow">MaterialFlow</h2>
+        <nav>
+            <a href="#painel">Painel</a>
+            <a href="#requisicoes">Requisições</a>
+        </nav>
+        
+    </header>
+
+    <main id="painel">
+
+        <div class="apresentacao">
+            <div>
+            <h1>Painel de Requisições</h1>
+            <p>Gerencie e acompanhe as solicitações de materiais da empresa</p>
+            </div>
+
+            <button id="botaoreq">Nova requisição</button>
+        </div>
+
+        <section id="resumo">
+            <h2>Resumo geral</h2>
+
+            <div class="recipiente-caixas">
+                <div class="caixas">
+                    <h3>Total de pedidos</h3>
+                    <p id="totalnum" class="numero">0</p>
+                </div>
+
+                <div class="caixas">
+                    <h3>Solicitadas</h3>
+                    <p id="solicitadanum" class="numero">0</p>
+                </div>
+
+                <div class="caixas">
+                    <h3>Atendidas</h3>
+                    <p id="atendidanum" class="numero">0</p>
+                </div>
+            </div>  
+        </section>
+        <section id="requisicoes">
+
+            <div class="titulo-requisicoes">
+                <h2>Últimas requisições</h2>
+                <a href="requisicoes.html">Ver todas</a>
+            </div>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Material</th>
+                        <th>Valor</th>
+                        <th >Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td>Teclado mecânico</td>
+                        <td>R$ 180,00</td>
+                        <td class="status">Solicitada</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+</body>
+</html>

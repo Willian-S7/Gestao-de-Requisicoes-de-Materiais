@@ -7,12 +7,12 @@ import java.util.List;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import com.wil.RequisicoesMateriais.dto.request.ItemRequisicaoRequest;
 import com.wil.RequisicoesMateriais.dto.request.RequisicaoFiltro;
 import com.wil.RequisicoesMateriais.dto.request.RequisicaoRequest;
 import com.wil.RequisicoesMateriais.dto.response.RequisicaoResponse;
+import com.wil.RequisicoesMateriais.exceptions.BusinessExceptions;
 import com.wil.RequisicoesMateriais.model.Colaborador;
 import com.wil.RequisicoesMateriais.model.ItemRequisicao;
 import com.wil.RequisicoesMateriais.model.Material;
@@ -55,7 +55,7 @@ public class RequisicaoService {
         Colaborador colaborador = colaboradorService.colaboradorPorID(request.id());
 
         if(!colaborador.isAtivo()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Colaborador Inativado");
+            throw new BusinessExceptions(HttpStatus.CONFLICT, "Colaborador Inativado");
         }
 
         Requisicao novaRequisicao = new Requisicao();
@@ -66,7 +66,7 @@ public class RequisicaoService {
             Material material = item.getMaterial();
 
             if (material.getQuantidadeEstoque() < item.getQuantidade()) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Estoque insuficiente");
+                throw new BusinessExceptions(HttpStatus.BAD_REQUEST, "Estoque insuficiente");
             }   
             
             material.setQuantidadeEstoque(material.getQuantidadeEstoque() - item.getQuantidade());
@@ -92,10 +92,10 @@ public class RequisicaoService {
 
     @Transactional
     public RequisicaoResponse atenderRequisicao(Long id) {
-        Requisicao requisicao = requisicaoRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Requisição não encontrada"));
+        Requisicao requisicao = requisicaoRepository.findById(id).orElseThrow(() -> new BusinessExceptions(HttpStatus.NOT_FOUND, "Requisição não encontrada"));
 
         if(requisicao.getStatus() != StatusRequisicao.APROVADA) {
-            throw new  ResponseStatusException(HttpStatus.BAD_REQUEST, "Somente requisições aprovadas podem ser atendidas");
+            throw new  BusinessExceptions(HttpStatus.BAD_REQUEST, "Somente requisições aprovadas podem ser atendidas");
         }
 
         requisicao.setStatus(StatusRequisicao.ATENDIDA);
@@ -105,10 +105,10 @@ public class RequisicaoService {
 
     @Transactional
     public RequisicaoResponse cancelarRequisicao(Long id) {
-        Requisicao requisicao = requisicaoRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Requisição não encontrada"));    
+        Requisicao requisicao = requisicaoRepository.findById(id).orElseThrow(() -> new BusinessExceptions(HttpStatus.NOT_FOUND, "Requisição não encontrada"));    
 
         if(requisicao.getStatus() == StatusRequisicao.ATENDIDA || requisicao.getStatus() == StatusRequisicao.CANCELADA) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Requisição não pode ser cancelada");
+            throw new BusinessExceptions(HttpStatus.BAD_REQUEST, "Requisição não pode ser cancelada");
         }
 
         requisicao.setStatus(StatusRequisicao.CANCELADA);
@@ -125,10 +125,10 @@ public class RequisicaoService {
 
     @Transactional
     public RequisicaoResponse aprovarRequisicao(Long id) {
-       Requisicao requisicao = requisicaoRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Requisição não encontrada"));    
+       Requisicao requisicao = requisicaoRepository.findById(id).orElseThrow(() -> new BusinessExceptions(HttpStatus.NOT_FOUND, "Requisição não encontrada"));    
 
         if(requisicao.getStatus() != StatusRequisicao.SOLICITADA) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Somente requisições com status SOLICITADA podem ser atendidas");
+            throw new BusinessExceptions(HttpStatus.BAD_REQUEST, "Somente requisições com status SOLICITADA podem ser atendidas");
         }
 
         requisicao.setStatus(StatusRequisicao.APROVADA);
@@ -175,7 +175,7 @@ public class RequisicaoService {
         }
 
         if (filtro.dataInicio() != null && filtro.dataFim() != null && filtro.dataInicio().isAfter(filtro.dataFim())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Data final não pode ser antes da data inicial");
+            throw new BusinessExceptions(HttpStatus.BAD_REQUEST, "Data final não pode ser antes da data inicial");
         }
 
         if (filtro.dataInicio() != null) {
@@ -187,7 +187,7 @@ public class RequisicaoService {
         }
 
         if (filtro.valorMin() != null && filtro.valorMax() != null && filtro.valorMin().compareTo(filtro.valorMax()) > 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Valor minimo não pode ser maior que o máximo");
+            throw new BusinessExceptions(HttpStatus.BAD_REQUEST, "Valor minimo não pode ser maior que o máximo");
         }
 
         if (filtro.valorMin() != null) {
@@ -203,5 +203,4 @@ public class RequisicaoService {
         List<RequisicaoResponse> requisicoesDTO = requisicoes.stream().map(requisicao -> toDTO(requisicao)).toList();
         return requisicoesDTO;
     }
-
 }
